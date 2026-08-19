@@ -74,25 +74,25 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 transition-colors">
+    <header className="h-16 border-b border-[#e5e7eb] dark:border-[#30363d] bg-white/95 dark:bg-[#161b22]/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 transition-colors">
       {/* Left: Mobile Menu Trigger + Search Bar */}
       <div className="flex items-center gap-3 flex-1 max-w-xl">
         <button
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="lg:hidden p-2 rounded-lg text-[#596374] dark:text-[#8b949e] hover:bg-[#f3f4f5] dark:hover:bg-[#21262d] transition-colors cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="relative w-full max-w-md hidden sm:block">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-[#596374] dark:text-[#8b949e] absolute left-3.5 top-2.5" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search sessions, topics, or skills (e.g. System Design, Google)..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#e5e7eb] dark:border-[#30363d] bg-[#f8f9fa] dark:bg-[#0d1117] text-[#191c1d] dark:text-white text-xs focus:outline-none focus:border-[#3525cd] focus:ring-2 focus:ring-[#3525cd]/20 transition-all placeholder:text-[#596374] dark:placeholder:text-[#8b949e]"
           />
         </div>
       </div>
@@ -103,24 +103,24 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
         {isPro ? (
           <button
             onClick={() => onSelectTab('settings')}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-500/10 to-indigo-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold border border-blue-500/20 hover:border-blue-500/40 transition-colors cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e2dfff] dark:bg-[#3525cd]/20 text-[#3525cd] dark:text-[#c3c0ff] text-xs font-semibold border border-[#c7c4d8] dark:border-[#3525cd]/40 hover:bg-[#e2dfff]/80 transition-colors cursor-pointer"
             title="Active Pro Pilot Plan - Click to manage subscription"
           >
-            <Crown className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <Crown className="w-3.5 h-3.5 text-[#3525cd] dark:text-[#c3c0ff]" />
             <span>Pro Pilot</span>
           </button>
         ) : (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => openUpgradeModal({ featureName: 'Pro Pilot', reason: 'Upgrade to get 100+ monthly AI mock sessions.' })}
-              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#f3f4f5] dark:bg-[#21262d] hover:bg-[#edeeef] dark:hover:bg-[#30363d] text-[#464555] dark:text-[#8b949e] text-xs font-medium border border-[#e5e7eb] dark:border-[#30363d] transition-colors cursor-pointer"
               title="Click to view full plan details"
             >
               <span>Free • {usage.aiInterviewsUsed}/{planLimits.maxAiInterviewsPerMonth} sessions</span>
             </button>
             <button
               onClick={() => openUpgradeModal()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-sm shadow-blue-500/20 transition-all cursor-pointer"
+              className="btn-stitch-primary px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Upgrade</span>
@@ -131,7 +131,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
         {/* Toggle Empty State vs Active Data State */}
         <button
           onClick={toggleNewUserState}
-          className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] dark:border-[#30363d] bg-[#f8f9fa] dark:bg-[#21262d] text-xs font-medium text-[#464555] dark:text-[#8b949e] hover:bg-[#f3f4f5] dark:hover:bg-[#30363d] transition-colors cursor-pointer"
           title="Switch between active candidate data and empty user state"
         >
           {isNewUser ? (
@@ -155,20 +155,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
               setShowNotifMenu(false);
               setShowProfileMenu(false);
             }}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer flex items-center gap-1"
+            className="p-2 rounded-lg text-[#596374] dark:text-[#8b949e] hover:bg-[#f3f4f5] dark:hover:bg-[#21262d] transition-colors cursor-pointer flex items-center gap-1"
             title={`Current theme: ${theme} (resolved: ${resolvedTheme})`}
             aria-label="Theme selector"
           >
             {resolvedTheme === 'dark' ? (
-              <Moon className="w-4 h-4 text-blue-400" />
+              <Moon className="w-4 h-4 text-[#c3c0ff]" />
             ) : (
               <Sun className="w-4 h-4 text-amber-500" />
             )}
           </button>
 
           {showThemeMenu && (
-            <div className="absolute right-0 mt-2 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-1.5 z-50 animate-fade-in space-y-0.5">
-              <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div className="absolute right-0 mt-2 w-44 bg-white dark:bg-[#161b22] border border-[#e5e7eb] dark:border-[#30363d] rounded-xl shadow-lg p-1.5 z-50 animate-fade-in space-y-0.5">
+              <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#596374] dark:text-[#8b949e]">
                 Appearance
               </div>
               {[
@@ -185,17 +185,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
                       setTheme(item.id as ThemeMode);
                       setShowThemeMenu(false);
                     }}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-semibold'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-[#e2dfff] dark:bg-[#3525cd]/25 text-[#3525cd] dark:text-[#c3c0ff] font-semibold'
+                        : 'text-[#464555] dark:text-[#8b949e] hover:bg-[#f3f4f5] dark:hover:bg-[#21262d]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                      <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#3525cd] dark:text-[#c3c0ff]' : 'text-[#596374]'}`} />
                       <span>{item.label}</span>
                     </div>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#3525cd] dark:text-[#c3c0ff]" />}
                   </button>
                 );
               })}
@@ -211,31 +211,31 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
               setShowProfileMenu(false);
               setShowThemeMenu(false);
             }}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative cursor-pointer"
+            className="p-2 rounded-lg text-[#596374] dark:text-[#8b949e] hover:bg-[#f3f4f5] dark:hover:bg-[#21262d] transition-colors relative cursor-pointer"
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-500 animate-ping" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#3525cd] animate-ping" />
             )}
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-blue-500" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#3525cd]" />
             )}
           </button>
 
           {showNotifMenu && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-4 z-50 animate-fade-in space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#161b22] border border-[#e5e7eb] dark:border-[#30363d] rounded-xl shadow-lg p-4 z-50 animate-fade-in space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-[#e5e7eb] dark:border-[#30363d]">
                 <div className="flex items-center gap-2">
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Notifications</h4>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <h4 className="font-bold text-sm text-[#191c1d] dark:text-white">Notifications</h4>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e2dfff] text-[#3525cd] dark:bg-[#3525cd]/30 dark:text-[#c3c0ff]">
                     {unreadCount} new
                   </span>
                 </div>
                 {notifications.length > 0 && (
                   <button
                     onClick={clearAllNotifications}
-                    className="text-xs text-slate-400 hover:text-rose-500 flex items-center gap-1"
+                    className="text-xs text-[#596374] hover:text-[#ba1a1a] flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Clear</span>
@@ -245,23 +245,23 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
 
               <div className="max-h-64 overflow-y-auto space-y-2">
                 {notifications.length === 0 ? (
-                  <p className="text-xs text-slate-400 text-center py-6">No notifications</p>
+                  <p className="text-xs text-[#596374] text-center py-6">No notifications</p>
                 ) : (
                   notifications.map((notif) => (
                     <div
                       key={notif.id}
                       onClick={() => markNotificationRead(notif.id)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                      className={`p-3 rounded-lg border transition-all cursor-pointer ${
                         notif.read
-                          ? 'bg-slate-50 dark:bg-slate-950/40 border-slate-100 dark:border-slate-800/50 opacity-70'
-                          : 'bg-blue-500/5 border-blue-500/20'
+                          ? 'bg-[#f8f9fa] dark:bg-[#0d1117] border-[#e5e7eb] dark:border-[#30363d] opacity-70'
+                          : 'bg-[#e2dfff]/30 dark:bg-[#3525cd]/15 border-[#c7c4d8] dark:border-[#3525cd]/30'
                       }`}
                     >
                       <div className="flex items-start justify-between">
-                        <h5 className="text-xs font-semibold text-slate-900 dark:text-white">{notif.title}</h5>
-                        <span className="text-[10px] text-slate-400">{notif.timestamp}</span>
+                        <h5 className="text-xs font-semibold text-[#191c1d] dark:text-white">{notif.title}</h5>
+                        <span className="text-[10px] text-[#596374]">{notif.timestamp}</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">{notif.message}</p>
+                      <p className="text-[11px] text-[#464555] dark:text-[#8b949e] mt-1">{notif.message}</p>
                     </div>
                   ))
                 )}
@@ -278,18 +278,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
               setShowNotifMenu(false);
               setShowThemeMenu(false);
             }}
-            className="flex items-center gap-2 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="flex items-center gap-2 p-1 rounded-lg hover:bg-[#f3f4f5] dark:hover:bg-[#21262d] transition-colors cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-xs shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-[#3525cd] flex items-center justify-center font-bold text-white text-xs shadow-2xs">
               {user?.name.charAt(0) || 'U'}
             </div>
           </button>
 
           {showProfileMenu && (
-            <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-50 animate-fade-in space-y-1">
-              <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{user?.name}</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
+            <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#161b22] border border-[#e5e7eb] dark:border-[#30363d] rounded-xl shadow-lg p-2 z-50 animate-fade-in space-y-1">
+              <div className="px-3 py-2 border-b border-[#e5e7eb] dark:border-[#30363d]">
+                <p className="text-xs font-bold text-[#191c1d] dark:text-white truncate">{user?.name}</p>
+                <p className="text-[11px] text-[#596374] dark:text-[#8b949e] truncate">{user?.email}</p>
               </div>
 
               <button
@@ -297,9 +297,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
                   onSelectTab('profile');
                   setShowProfileMenu(false);
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#464555] dark:text-[#8b949e] hover:bg-[#f3f4f5] dark:hover:bg-[#21262d] transition-colors cursor-pointer"
               >
-                <User className="w-4 h-4 text-slate-400" />
+                <User className="w-4 h-4 text-[#596374]" />
                 <span>Candidate Profile</span>
               </button>
 
@@ -308,9 +308,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
                   onSelectTab('settings');
                   setShowProfileMenu(false);
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#464555] dark:text-[#8b949e] hover:bg-[#f3f4f5] dark:hover:bg-[#21262d] transition-colors cursor-pointer"
               >
-                <CreditCard className="w-4 h-4 text-blue-500" />
+                <CreditCard className="w-4 h-4 text-[#3525cd] dark:text-[#c3c0ff]" />
                 <span>Billing & Subscription</span>
               </button>
 
@@ -319,16 +319,16 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onSelectTab, onOpenMobileM
                   onSelectTab('settings');
                   setShowProfileMenu(false);
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#464555] dark:text-[#8b949e] hover:bg-[#f3f4f5] dark:hover:bg-[#21262d] transition-colors cursor-pointer"
               >
-                <Settings className="w-4 h-4 text-slate-400" />
+                <Settings className="w-4 h-4 text-[#596374]" />
                 <span>Account & Theme Settings</span>
               </button>
 
-              <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
+              <div className="border-t border-[#e5e7eb] dark:border-[#30363d] pt-1">
                 <button
                   onClick={logout}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#ba1a1a] dark:text-[#f85149] hover:bg-[#ffdad6]/40 dark:hover:bg-[#ba1a1a]/20 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign Out</span>

@@ -2,7 +2,7 @@
 
 @layer base {
   :root {
-    /* Light Mode - Stitch inspired crisp surface & high-contrast deep charcoal text */
+    /* Stitch Design System - Light Canvas & High-Contrast Typography */
     --bg-canvas: #f8f9fa;
     --surface-primary: #ffffff;
     --surface-secondary: #f3f4f5;
@@ -33,11 +33,11 @@
     --color-info: #3525cd;
     --color-info-subtle: #e2dfff;
     
-    --focus-ring: rgba(53, 37, 205, 0.3);
+    --focus-ring: rgba(53, 37, 205, 0.25);
   }
 
   .dark {
-    /* Dark Mode */
+    /* Stitch Design System - Dark Canvas */
     --bg-canvas: #0d1117;
     --surface-primary: #161b22;
     --surface-secondary: #21262d;
@@ -52,12 +52,12 @@
     
     --border-subtle: #30363d;
     --border-strong: #484f58;
-    --border-focus: #58a6ff;
+    --border-focus: #c3c0ff;
     
-    --accent-primary: #4f46e5;
-    --accent-hover: #6366f1;
-    --accent-active: #4338ca;
-    --accent-subtle: rgba(79, 70, 229, 0.15);
+    --accent-primary: #3525cd;
+    --accent-hover: #4338ca;
+    --accent-active: #2a1da6;
+    --accent-subtle: rgba(195, 192, 255, 0.15);
     
     --color-success: #238636;
     --color-success-subtle: rgba(35, 134, 54, 0.15);
@@ -68,7 +68,7 @@
     --color-info: #58a6ff;
     --color-info-subtle: rgba(88, 166, 255, 0.15);
     
-    --focus-ring: rgba(79, 70, 229, 0.4);
+    --focus-ring: rgba(195, 192, 255, 0.3);
   }
 
   body {
@@ -88,7 +88,7 @@
 }
 
 .tilt-element {
-  transition: transform 0.12s ease-out;
+  transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1);
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -106,7 +106,7 @@
   left: -100%;
   width: 50%;
   height: 100%;
-  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.4), transparent);
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.35), transparent);
   transform: skewX(-20deg);
   animation: shimmer 3.5s infinite;
 }
@@ -117,15 +117,77 @@
   }
 }
 
-/* Subtle theme transition */
-@media (prefers-reduced-motion: no-preference) {
-  html.theme-transition,
-  html.theme-transition *,
-  html.theme-transition *::before,
-  html.theme-transition *::after {
-    transition: background-color 160ms cubic-bezier(0.4, 0, 0.2, 1),
-                border-color 160ms cubic-bezier(0.4, 0, 0.2, 1),
-                color 160ms cubic-bezier(0.4, 0, 0.2, 1) !important;
-    transition-delay: 0s !important;
+/* Custom Scrollbar for sleek containers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.4);
+}
+
+/* Standard Button Micro-interactions */
+.btn-stitch-primary {
+  background-color: #3525cd;
+  color: #ffffff;
+  font-weight: 600;
+  transition: all 0.15s ease-out;
+  cursor: pointer;
+}
+.btn-stitch-primary:hover {
+  background-color: #2a1da6;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(53, 37, 205, 0.25);
+}
+.btn-stitch-primary:active {
+  transform: translateY(0);
+}
+
+.btn-stitch-secondary {
+  background-color: var(--surface-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  font-weight: 600;
+  transition: all 0.15s ease-out;
+  cursor: pointer;
+}
+.btn-stitch-secondary:hover {
+  background-color: var(--surface-secondary);
+  border-color: #3525cd;
+  transform: translateY(-1px);
+}
+.btn-stitch-secondary:active {
+  transform: translateY(0);
+}
+
+/* Accessible focus ring */
+*:focus-visible {
+  outline: 2px solid #3525cd;
+  outline-offset: 2px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tilt-element {
+    transform: none !important;
   }
 }
+

@@ -62,6 +62,37 @@ export const PracticeModule: React.FC<PracticeModuleProps> = ({
     setStage('active');
   };
 
+  const handleStartTargetedPractice = (weakness: string, practiceType?: InterviewType, topic?: string) => {
+    localStorage.removeItem('interviewpilot_active_session');
+    setSavedDraft(null);
+
+    const baseConfig = activeConfig || {
+      role: initialRole || profile.targetRole || 'Software Engineer',
+      industry: 'Tech',
+      experienceLevel: 'Mid Level',
+      type: practiceType || initialType || 'Behavioral',
+      company: 'Tier-1 Tech',
+      difficulty: 'Medium',
+      lengthMinutes: 10,
+      voiceEnabled: false,
+      mode: 'text',
+      coachMode: 'coach'
+    };
+
+    const targetedConfig: InterviewSetupConfig = {
+      ...baseConfig,
+      type: practiceType || baseConfig.type,
+      targetWeakness: weakness,
+      isTargetedPractice: true,
+      lengthMinutes: 10,
+      coachMode: 'coach'
+    };
+
+    setActiveConfig(targetedConfig);
+    setTranscript([]);
+    setStage('active');
+  };
+
   const handleResumeDraft = () => {
     if (savedDraft) {
       setActiveConfig(savedDraft.config);
@@ -310,6 +341,7 @@ export const PracticeModule: React.FC<PracticeModuleProps> = ({
           transcript={transcript}
           onRestart={() => setStage('setup')}
           onDone={() => setStage('setup')}
+          onPracticeWeakness={handleStartTargetedPractice}
         />
       )}
     </div>

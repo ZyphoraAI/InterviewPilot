@@ -125,6 +125,70 @@ const getAiClient = () => {
   });
 };
 
+interface SafeGenerateOptions {
+  model?: string;
+  contents: any;
+  config?: any;
+}
+
+/**
+ * Resilient wrapper around Gemini models with automatic retries on 503/429/high-demand
+ * and automatic fallback model cascade (gemini-3.7-flash -> gemini-2.5-flash -> gemini-flash-latest).
+ */
+async function safeGenerateContent(options: SafeGenerateOptions): Promise<string | null> {
+  const ai = getAiClient();
+  if (!ai) return null;
+
+  const requestedModel = options.model || "gemini-3.7-flash";
+  const candidateModels = [
+    requestedModel,
+    requestedModel === "gemini-3.7-flash" ? "gemini-2.5-flash" : "gemini-3.7-flash",
+    "gemini-flash-latest"
+  ];
+  const uniqueModels = Array.from(new Set(candidateModels));
+
+  for (const modelName of uniqueModels) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: options.contents,
+          config: options.config
+        });
+        if (response && response.text && response.text.trim()) {
+          return response.text.trim();
+        }
+      } catch (err: any) {
+        const msg = err?.message || String(err);
+        const isTransient =
+          err?.status === 503 ||
+          err?.code === 503 ||
+          err?.status === "UNAVAILABLE" ||
+          err?.status === 429 ||
+          err?.code === 429 ||
+          err?.status === "RESOURCE_EXHAUSTED" ||
+          msg.includes("503") ||
+          msg.includes("high demand") ||
+          msg.includes("UNAVAILABLE") ||
+          msg.includes("RESOURCE_EXHAUSTED");
+
+        console.warn(`[Gemini API Info] Model ${modelName} (attempt ${attempt + 1}) encountered transient error: ${msg}`);
+
+        if (isTransient && attempt === 0) {
+          // Wait briefly before 2nd attempt with same model
+          await new Promise((resolve) => setTimeout(resolve, 350));
+        } else {
+          // Break to next candidate model
+          break;
+        }
+      }
+    }
+  }
+
+  console.warn("[Gemini API Info] All Gemini models were temporarily busy or unavailable. Seamlessly activating smart algorithmic fallback generator.");
+  return null;
+}
+
 // ==========================================
 // SUBSCRIPTION & MONETIZATION API ROUTES
 // ==========================================
@@ -474,15 +538,19 @@ Return ONLY a valid JSON object matching this schema:
   ]
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
+      const responseText = await safeGenerateContent({
+        model: "gemini-3.7-flash",
         contents: analyzePrompt,
         config: { responseMimeType: "application/json" }
       });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
-        return res.json({ success: true, ...parsed });
+      if (responseText) {
+        try {
+          const parsed = JSON.parse(responseText);
+          return res.json({ success: true, ...parsed });
+        } catch (parseErr) {
+          console.warn("Failed to parse resume analyze AI response, using smart fallback");
+        }
       }
     }
 
@@ -561,9 +629,7 @@ app.post("/api/resume/match-job", async (req, res) => {
       return res.status(400).json({ success: false, error: "Both resume text and job description are required" });
     }
 
-    const ai = getAiClient();
-    if (ai) {
-      const prompt = `Analyze the match between the following candidate Resume and Job Description.
+    const prompt = `Analyze the match between the following candidate Resume and Job Description.
 Target Role: ${targetRole}
 Target Company: ${company}
 
@@ -584,15 +650,18 @@ Return ONLY a valid JSON matching this schema:
   "recommendedImprovements": ["Recommendation 1"]
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents: prompt,
-        config: { responseMimeType: "application/json" }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: prompt,
+      config: { responseMimeType: "application/json" }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, ...parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse match-job AI response, using smart fallback");
       }
     }
 
@@ -625,9 +694,7 @@ app.post("/api/resume/improve-bullet", async (req, res) => {
       return res.status(400).json({ success: false, error: "Bullet text is required" });
     }
 
-    const ai = getAiClient();
-    if (ai) {
-      const prompt = `You are an elite executive resume editor.
+    const prompt = `You are an elite executive resume editor.
 Improve the following resume bullet point for a ${targetRole} candidate.
 
 CRITICAL RULES:
@@ -648,15 +715,18 @@ Return ONLY a valid JSON object:
   "reasonForImprovement": "Explanation of changes made"
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents: prompt,
-        config: { responseMimeType: "application/json" }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: prompt,
+      config: { responseMimeType: "application/json" }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, ...parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse improve-bullet AI response, using smart fallback");
       }
     }
 
@@ -704,11 +774,9 @@ app.post("/api/interview/step", async (req, res) => {
       return res.status(400).json({ success: false, error: "User answer is required" });
     }
 
-    const ai = getAiClient();
     const isLastQuestion = questionNumber >= totalQuestions;
 
-    if (ai) {
-      const stepPrompt = `You are an expert AI Interviewer and Executive Coach at ${company} conducting an adaptive ${difficulty}-level ${type} interview for a ${experienceLevel} ${role}.
+    const stepPrompt = `You are an expert AI Interviewer and Executive Coach at ${company} conducting an adaptive ${difficulty}-level ${type} interview for a ${experienceLevel} ${role}.
 Mode: ${coachMode === 'coach' ? 'Interactive Coach Mode (provide immediate coaching, STAR breakdown, hints)' : 'Realistic Interview Mode (be professional, observant, dynamic)'}.
 
 INTERVIEW CONTEXT:
@@ -810,17 +878,20 @@ Return ONLY a JSON object with this exact schema:
   }
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.7-flash",
-        contents: stepPrompt,
-        config: {
-          responseMimeType: "application/json"
-        }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: stepPrompt,
+      config: {
+        responseMimeType: "application/json"
+      }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, ...parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse interview step AI response, using smart fallback");
       }
     }
 
@@ -912,10 +983,7 @@ app.post("/api/interview/clarify", async (req, res) => {
       difficulty = "Hard"
     } = req.body;
 
-    const ai = getAiClient();
-
-    if (ai) {
-      const clarifyPrompt = `You are an interviewer at ${company} conducting an interview for a ${role} position.
+    const clarifyPrompt = `You are an interviewer at ${company} conducting an interview for a ${role} position.
 Current Question: "${currentQuestion}"
 Candidate requested: ${actionType === 'repeat' ? 'Repeat the question with extra clarity' : actionType === 'hint' ? 'Give a subtle hint or clarification without giving away the full answer' : 'Give an example of what angle or framework you are looking for'}.
 
@@ -926,27 +994,30 @@ Return JSON:
   "response": "Interviewer clarification or hint text"
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.7-flash",
-        contents: clarifyPrompt,
-        config: { responseMimeType: "application/json" }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: clarifyPrompt,
+      config: { responseMimeType: "application/json" }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, ...parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse clarification AI response, using fallback");
       }
     }
 
     // Fallbacks
-    let responseText = `Certainly. I'm asking: "${currentQuestion}"`;
+    let fallbackText = `Certainly. I'm asking: "${currentQuestion}"`;
     if (actionType === 'hint') {
-      responseText = `Think about how you balanced trade-offs between latency, consistency, and team velocity in this scenario. Focus on your specific contribution.`;
+      fallbackText = `Think about how you balanced trade-offs between latency, consistency, and team velocity in this scenario. Focus on your specific contribution.`;
     } else if (actionType === 'example') {
-      responseText = `For example, you could structure your answer using the STAR format—explain the business context, the technical hurdle, what action you personally drove, and the final measured outcome.`;
+      fallbackText = `For example, you could structure your answer using the STAR format—explain the business context, the technical hurdle, what action you personally drove, and the final measured outcome.`;
     }
 
-    return res.json({ success: true, response: responseText });
+    return res.json({ success: true, response: fallbackText });
   } catch (error: any) {
     console.error("Error generating clarification:", error);
     res.status(500).json({ success: false, error: error.message });
@@ -977,12 +1048,9 @@ app.post("/api/interview/question", async (req, res) => {
       targetWeakness = ""
     } = req.body;
 
-    const ai = getAiClient();
+    const isResumeInterview = type === 'Resume Interview' || Boolean(resumeContext?.rawText);
 
-    if (ai) {
-      const isResumeInterview = type === 'Resume Interview' || Boolean(resumeContext?.rawText);
-
-      const prompt = `You are a world-class adaptive interviewer and hiring director at ${company}.
+    const prompt = `You are a world-class adaptive interviewer and hiring director at ${company}.
 Target Role: ${role} (${experienceLevel})
 Industry: ${industry}
 Interview Type: ${type}
@@ -1030,17 +1098,20 @@ Return ONLY a JSON object matching this schema:
   "phase": "${currentPhase}"
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.7-flash",
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json"
-        }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json"
+      }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, ...parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse question generation AI response, using smart fallback");
       }
     }
 
@@ -1112,10 +1183,7 @@ app.post("/api/interview/evaluate", async (req, res) => {
       performanceModel = null
     } = req.body;
 
-    const ai = getAiClient();
-
-    if (ai) {
-      const evalPrompt = `You are an elite executive interviewer and AI hiring strategist evaluating a complete mock interview session.
+    const evalPrompt = `You are an elite executive interviewer and AI hiring strategist evaluating a complete mock interview session.
 Role: ${role}
 Company Bar: ${company || 'Tier-1 Tech'}
 Interview Domain: ${type}
@@ -1322,17 +1390,20 @@ Return ONLY a valid JSON matching this schema:
   ]
 }`;
 
-      const evalResponse = await ai.models.generateContent({
-        model: "gemini-3.7-flash",
-        contents: evalPrompt,
-        config: {
-          responseMimeType: "application/json"
-        }
-      });
+    const evalResponseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: evalPrompt,
+      config: {
+        responseMimeType: "application/json"
+      }
+    });
 
-      if (evalResponse.text) {
-        const report = JSON.parse(evalResponse.text.trim());
+    if (evalResponseText) {
+      try {
+        const report = JSON.parse(evalResponseText);
         return res.json({ success: true, report });
+      } catch (parseErr) {
+        console.warn("Failed to parse evaluation AI response, using smart fallback report");
       }
     }
 
@@ -1539,9 +1610,7 @@ app.post("/api/job-description/extract", async (req, res) => {
       return res.status(400).json({ success: false, error: "Job description text is required" });
     }
 
-    const ai = getAiClient();
-    if (ai) {
-      const prompt = `Analyze the following job description for a ${targetRole || 'Software Engineering'} position at ${company || 'the target company'}.
+    const prompt = `Analyze the following job description for a ${targetRole || 'Software Engineering'} position at ${company || 'the target company'}.
 Extract key requirements, skills, responsibilities, and interview priorities.
 
 JOB DESCRIPTION:
@@ -1557,15 +1626,18 @@ Return ONLY a valid JSON matching this schema:
   "behavioralRequirements": ["Behavioral 1"]
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents: prompt,
-        config: { responseMimeType: "application/json" }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: prompt,
+      config: { responseMimeType: "application/json" }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, data: parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse job description extraction AI response, using smart fallback");
       }
     }
 
@@ -1643,10 +1715,7 @@ app.post("/api/coding/generate-problem", async (req, res) => {
       targetWeakness = ""
     } = req.body;
 
-    const ai = getAiClient();
-
-    if (ai) {
-      const prompt = `You are a Principal Software Engineering Interviewer at ${company || 'Tier 1 Tech'}.
+    const prompt = `You are a Principal Software Engineering Interviewer at ${company || 'Tier 1 Tech'}.
 Generate an authentic, high-quality technical coding interview problem tailored for a ${experienceLevel} ${role}.
 
 Parameters:
@@ -1703,15 +1772,18 @@ Return ONLY a valid JSON object matching this schema:
   "tags": ["${topic}"]
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: prompt,
-        config: { responseMimeType: "application/json" }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: prompt,
+      config: { responseMimeType: "application/json" }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, problem: parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse generate-problem AI response, using smart fallback");
       }
     }
 
@@ -1787,10 +1859,7 @@ app.post("/api/coding/ai-dialogue", async (req, res) => {
       hintLevel = 1
     } = req.body;
 
-    const ai = getAiClient();
-
-    if (ai) {
-      const systemPrompt = `You are a world-class Staff Software Engineering Interviewer at ${problem?.company || 'a Tier-1 tech company'}.
+    const systemPrompt = `You are a world-class Staff Software Engineering Interviewer at ${problem?.company || 'a Tier-1 tech company'}.
 You are conducting a live technical coding interview with the candidate for a ${problem?.role || 'Software Engineer'} role.
 
 Problem Context:
@@ -1828,15 +1897,18 @@ Return ONLY a valid JSON object matching this schema:
   "coachTip": "Brief 1-sentence meta tip for the candidate on interviewing technique"
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: systemPrompt,
-        config: { responseMimeType: "application/json" }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: systemPrompt,
+      config: { responseMimeType: "application/json" }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, ...parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse ai-dialogue response, using fallback");
       }
     }
 
@@ -1879,10 +1951,7 @@ app.post("/api/coding/evaluate", async (req, res) => {
       experienceLevel = "Mid Level"
     } = req.body;
 
-    const ai = getAiClient();
-
-    if (ai) {
-      const prompt = `You are the Lead Technical Interview Bar Raiser at ${company}.
+    const prompt = `You are the Lead Technical Interview Bar Raiser at ${company}.
 Evaluate this completed technical coding interview for a ${experienceLevel} ${role}.
 
 Problem:
@@ -1946,15 +2015,18 @@ Return ONLY a valid JSON object matching this schema:
   }
 }`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: prompt,
-        config: { responseMimeType: "application/json" }
-      });
+    const responseText = await safeGenerateContent({
+      model: "gemini-3.7-flash",
+      contents: prompt,
+      config: { responseMimeType: "application/json" }
+    });
 
-      if (response.text) {
-        const parsed = JSON.parse(response.text.trim());
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
         return res.json({ success: true, report: parsed });
+      } catch (parseErr) {
+        console.warn("Failed to parse coding evaluate AI response, using smart fallback");
       }
     }
 

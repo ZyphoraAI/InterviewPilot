@@ -447,9 +447,9 @@ export const ResumeModule: React.FC<ResumeModuleProps> = ({ onStartInterviewWith
           <div className="flex items-center gap-3">
             <button
               onClick={() => onStartInterviewWithResume(activeResume)}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+              className="btn-stitch-primary px-5 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-2xs"
             >
-              <Zap className="w-4 h-4 text-yellow-300 fill-yellow-300" />
+              <Zap className="w-4 h-4 text-amber-300 fill-amber-300" />
               <span>Practice Interview with This Resume</span>
             </button>
           </div>

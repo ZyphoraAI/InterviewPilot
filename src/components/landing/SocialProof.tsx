@@ -15,36 +15,34 @@ export const SocialProof: React.FC = () => {
   const badgeOpacity = useTransform(scrollYProgress, [0, 0.8], [0.3, 1]);
 
   const companies = [
-    { name: 'Google', domain: 'google.com' },
-    { name: 'Meta', domain: 'meta.com' },
-    { name: 'Stripe', domain: 'stripe.com' },
-    { name: 'Amazon', domain: 'amazon.com' },
-    { name: 'Apple', domain: 'apple.com' },
-    { name: 'Netflix', domain: 'netflix.com' },
-    { name: 'Airbnb', domain: 'airbnb.com' },
-    { name: 'Uber', domain: 'uber.com' }
+    { name: 'Google Style Rubrics' },
+    { name: 'Meta Architectural Bar' },
+    { name: 'Stripe API Design' },
+    { name: 'Amazon Leadership Principles' },
+    { name: 'Apple Technical Rigor' },
+    { name: 'Netflix High-Scale Systems' }
   ];
 
   const metrics = [
     {
-      value: '120,000+',
-      label: 'Mock Interviews Completed',
-      subtext: 'Across System Design, Coding & Behavioral'
+      value: 'STAR & Tech',
+      label: '100-Point Scoring Rubrics',
+      subtext: 'Calibrated to senior hiring benchmarks with actionable feedback'
     },
     {
-      value: '100-Point',
-      label: 'Objective Scoring Rubrics',
-      subtext: 'Calibrated to senior hiring benchmarks'
+      value: 'Live Voice & Code',
+      label: 'Real-Time Speech Telemetry',
+      subtext: 'Pacing WPM, pause intervals, and filler word detection'
     },
     {
-      value: '84%',
-      label: 'Report Greater Confidence',
-      subtext: 'Within 3 practice iterations'
+      value: 'ATS & Skills',
+      label: 'Resume-Linked Context',
+      subtext: 'Personalized questions drawn directly from your projects'
     },
     {
-      value: '100%',
-      label: 'Private Practice Sessions',
-      subtext: 'Your voice and resume data remain confidential'
+      value: '100% Private',
+      label: 'Confidential Workspace',
+      subtext: 'Your transcripts, resumes, and scores remain strictly private'
     }
   ];
 
@@ -54,17 +52,17 @@ export const SocialProof: React.FC = () => {
       className="py-14 sm:py-20 bg-[#f8f9fa] dark:bg-[#0d1117] border-b border-[#e5e7eb] dark:border-[#30363d] transition-colors"
     >
       <div ref={containerRef} className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-12">
-        {/* Top Company Calibration Bar (Stitch Spec) */}
+        {/* Top Company Calibration Bar */}
         <div className="text-center space-y-4">
           <p className="text-[12px] font-bold text-[#596374] dark:text-[#8b949e] uppercase tracking-widest">
-            TRUSTED BY CANDIDATES FROM WORLD-CLASS COMPANIES
+            CALIBRATED AGAINST INDUSTRY-STANDARD HIRING CRITERIA
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2">
             {companies.map((company) => (
               <div
                 key={company.name}
-                className="px-4 py-2 bg-white dark:bg-[#161b22] border border-[#c7c4d8] dark:border-[#30363d] rounded-lg text-[14px] font-semibold text-[#191c1d] dark:text-[#f0f6fc] hover:border-[#3525cd] dark:hover:border-[#c3c0ff] hover:-translate-y-0.5 transition-all shadow-xs"
+                className="px-3.5 py-1.5 bg-white dark:bg-[#161b22] border border-[#c7c4d8] dark:border-[#30363d] rounded-lg text-xs font-semibold text-[#191c1d] dark:text-[#f0f6fc] hover:border-[#3525cd] dark:hover:border-[#c3c0ff] transition-all shadow-2xs"
               >
                 {company.name}
               </div>
@@ -80,17 +78,17 @@ export const SocialProof: React.FC = () => {
           {metrics.map((metric, idx) => (
             <div
               key={idx}
-              className="bg-white dark:bg-[#161b22] border border-[#c7c4d8] dark:border-[#30363d] rounded-xl p-6 text-center shadow-xs flex flex-col justify-between hover:border-[#3525cd] transition-colors"
+              className="bg-white dark:bg-[#161b22] border border-[#c7c4d8] dark:border-[#30363d] rounded-xl p-6 text-center shadow-2xs flex flex-col justify-between hover:border-[#3525cd] transition-colors"
             >
               <div>
-                <span className="text-[28px] sm:text-[32px] font-extrabold text-[#3525cd] dark:text-[#c3c0ff] tracking-tight block">
+                <span className="text-2xl sm:text-3xl font-extrabold text-[#3525cd] dark:text-[#c3c0ff] tracking-tight block">
                   {metric.value}
                 </span>
-                <span className="text-[14px] font-bold text-[#191c1d] dark:text-white mt-1.5 block">
+                <span className="text-sm font-bold text-[#191c1d] dark:text-white mt-1.5 block">
                   {metric.label}
                 </span>
               </div>
-              <p className="text-[12px] text-[#596374] dark:text-[#8b949e] mt-3">
+              <p className="text-xs text-[#596374] dark:text-[#8b949e] mt-3">
                 {metric.subtext}
               </p>
             </div>

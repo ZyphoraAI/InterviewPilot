@@ -21,13 +21,15 @@ interface SidebarProps {
   onSelectTab: (tab: DashboardTab) => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  onNavigateHome?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onSelectTab,
   collapsed,
-  onToggleCollapsed
+  onToggleCollapsed,
+  onNavigateHome
 }) => {
   const { logout, user, isPro, usage, planLimits, openUpgradeModal } = useAuth();
 
@@ -50,18 +52,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Brand Header */}
       <div className="h-16 px-4 flex items-center justify-between border-b border-[#e5e7eb] dark:border-[#30363d]">
         {!collapsed ? (
-          <div className="flex items-center gap-2.5">
+          <button
+            onClick={onNavigateHome}
+            className="flex items-center gap-2.5 text-left hover:opacity-80 transition-opacity cursor-pointer"
+            title="Go to Landing Page"
+          >
             <div className="w-7 h-7 rounded-lg bg-[#3525cd] flex items-center justify-center font-bold text-white text-xs shadow-xs">
               IP
             </div>
             <span className="font-bold text-[#191c1d] dark:text-white text-[15px] tracking-tight">
               InterviewPilot
             </span>
-          </div>
+          </button>
         ) : (
-          <div className="w-7 h-7 mx-auto rounded-lg bg-[#3525cd] flex items-center justify-center font-bold text-white text-xs shadow-xs">
+          <button
+            onClick={onNavigateHome}
+            className="w-7 h-7 mx-auto rounded-lg bg-[#3525cd] flex items-center justify-center font-bold text-white text-xs shadow-xs hover:opacity-80 transition-opacity cursor-pointer"
+            title="Go to Landing Page"
+          >
             IP
-          </div>
+          </button>
         )}
 
         <button

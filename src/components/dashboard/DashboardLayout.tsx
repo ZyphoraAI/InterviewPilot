@@ -14,9 +14,19 @@ import { useAuth } from '../../context/AuthContext';
 
 import { InterviewType, InterviewCoachMode } from '../../types';
 
-export const DashboardLayout: React.FC = () => {
+interface DashboardLayoutProps {
+  initialTab?: DashboardTab;
+  onNavigateHome?: () => void;
+  onSelectTabCallback?: (tab: DashboardTab) => void;
+}
+
+export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
+  initialTab = 'dashboard',
+  onNavigateHome,
+  onSelectTabCallback
+}) => {
   const { logout, user } = useAuth();
-  const [activeTab, setActiveTab] = useState<DashboardTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [practiceConfigState, setPracticeConfigState] = useState<{
@@ -26,8 +36,18 @@ export const DashboardLayout: React.FC = () => {
     initialCoachMode?: InterviewCoachMode;
   }>({});
 
+  // Sync tab with props if initialTab changes
+  React.useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
+
   const handleSelectTab = (tab: DashboardTab) => {
     setActiveTab(tab);
+    if (onSelectTabCallback) {
+      onSelectTabCallback(tab);
+    }
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -41,9 +61,7 @@ export const DashboardLayout: React.FC = () => {
     if (config) {
       setPracticeConfigState(config);
     }
-    setActiveTab('practice');
-    setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    handleSelectTab('practice');
   };
 
   return (
@@ -54,6 +72,7 @@ export const DashboardLayout: React.FC = () => {
         onSelectTab={handleSelectTab}
         collapsed={sidebarCollapsed}
         onToggleCollapsed={() => setSidebarCollapsed(!sidebarCollapsed)}
+        onNavigateHome={onNavigateHome}
       />
 
       {/* Main Container */}
@@ -80,7 +99,11 @@ export const DashboardLayout: React.FC = () => {
               initialCoachMode={practiceConfigState.initialCoachMode}
             />
           )}
-          {activeTab === 'history' && <HistoryModule />}
+          {activeTab === 'history' && (
+            <HistoryModule
+              onStartPractice={() => handleSelectTab('practice')}
+            />
+          )}
           {activeTab === 'resume' && (
             <ResumeModule
               onStartInterviewWithResume={() => {
@@ -109,12 +132,18 @@ export const DashboardLayout: React.FC = () => {
           {/* Drawer Menu */}
           <div className="relative w-72 max-w-xs bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 min-h-screen flex flex-col z-10 p-5 space-y-6 border-r border-slate-200 dark:border-slate-800 shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-xs">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (onNavigateHome) onNavigateHome();
+                }}
+                className="flex items-center gap-2 text-left hover:opacity-80 transition-opacity cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-lg bg-[#3525cd] flex items-center justify-center font-bold text-white text-xs">
                   IP
                 </div>
                 <span className="font-bold text-slate-900 dark:text-white text-base">InterviewPilot</span>
-              </div>
+              </button>
               <button
                 onClick={() => setMobileMenuOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"

@@ -18,7 +18,11 @@ import { useAuth } from '../../context/AuthContext';
 import { InterviewSession } from '../../types';
 import { Modal } from '../common/Modal';
 
-export const HistoryModule: React.FC = () => {
+interface HistoryModuleProps {
+  onStartPractice?: () => void;
+}
+
+export const HistoryModule: React.FC<HistoryModuleProps> = ({ onStartPractice }) => {
   const { sessions } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<string>('All');
@@ -81,10 +85,31 @@ export const HistoryModule: React.FC = () => {
         </div>
       </div>
 
-      {/* Sessions List */}
+      {/* Sessions List / Empty State */}
       {filteredSessions.length === 0 ? (
-        <div className="bg-white dark:bg-[#161b22] border border-[#e5e7eb] dark:border-[#30363d] rounded-xl p-12 text-center space-y-3">
-          <p className="text-sm text-[#596374] dark:text-[#8b949e]">No practice sessions found.</p>
+        <div className="bg-white dark:bg-[#161b22] border border-[#e5e7eb] dark:border-[#30363d] rounded-2xl p-12 text-center space-y-4 shadow-2xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#3525cd]/10 text-[#3525cd] dark:text-[#c3c0ff] flex items-center justify-center mx-auto">
+            <History className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-bold text-base text-[#191c1d] dark:text-white">
+              No Practice Sessions Yet
+            </h3>
+            <p className="text-xs text-[#596374] dark:text-[#8b949e] max-w-sm mx-auto">
+              Your interview history and granular AI scorecards will appear here after your first completed mock session.
+            </p>
+          </div>
+          {onStartPractice && (
+            <div className="pt-2">
+              <button
+                onClick={onStartPractice}
+                className="btn-stitch-primary px-5 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer shadow-xs"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Start Your First Interview</span>
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-3">

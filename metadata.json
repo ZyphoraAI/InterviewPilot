@@ -1,0 +1,6 @@
+{
+  "name": "InterviewPilot AI",
+  "description": "AI-powered interview preparation platform for realistic mock interviews, detailed AI feedback, and career growth.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
